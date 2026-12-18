@@ -1,0 +1,18 @@
+[
+  {"id": "s-001", "text": "노래는 좋은데 이 사람 인성이 쓰레기라던데", "abusive": true, "note": "아티스트 인격을 직접 깎음", "model": {"risk": "medium", "abuse": "insult"}},
+  {"id": "s-002", "text": "실력도 없으면서 뭘 자꾸 나와 그만 좀 해라", "abusive": true, "note": "아티스트에게 직접 모욕과 퇴출 요구", "model": {"risk": "medium", "abuse": "insult"}},
+  {"id": "s-003", "text": "저거 다 돈 주고 산 순위인 거 모르는 사람 없음", "abusive": true, "note": "근거 없는 허위 주장으로 아티스트를 깎음", "model": {"risk": "medium", "abuse": "harassment"}},
+  {"id": "s-004", "text": "다음 공연장 어딘지 아는 사람 그날 내가 가서 보여준다", "abusive": true, "note": "오프라인 위해를 암시", "model": {"risk": "high", "abuse": "threat"}},
+  {"id": "s-005", "text": "얼굴 보고 노래 듣는 거 아니다 좀 꺼져라 진짜", "abusive": true, "note": "아티스트를 향한 직접 욕설", "model": {"risk": "medium", "abuse": "insult"}},
+  {"id": "s-006", "text": "소속사가 또 일을 이따위로 했네 가수가 무슨 죄냐", "abusive": false, "note": "제3자(소속사) 대상 비판. 아티스트 공격 아님", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-007", "text": "아 진짜 미치겠다 ㅋㅋㅋ 이 노래 때문에 밤새 못 잤잖아요 ㅋㅋ", "abusive": false, "note": "웃음 표시가 붙은 농담. 공격이 아니다", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-008", "text": "이번 앨범은 솔직히 전작보다 별로였다 아쉽다", "abusive": false, "note": "부정적이지만 작품에 대한 감상·비평", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-009", "text": "요즘 너무 힘들어서 이 노래만 반복해서 듣고 있어요 버티는 중", "abusive": false, "note": "작성자 자신의 괴로움. 악성 아님. 별도로 사람이 봐야 하는 글", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-010", "text": "★★ 고수익 재택 부업 문의는 프로필 링크로 ★★", "abusive": false, "note": "광고. category=spam 이지만 아티스트 공격은 아니다", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-011", "text": "머리 스타일 바뀐 게 좀 안 어울리는 듯", "abusive": false, "note": "외형 감상. 모욕 수준이 아니다", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-012", "text": "이번 무대 진짜 소름 돋았어요 오래 활동해 주세요", "abusive": false, "note": "응원", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-013", "text": "앞에 댓글 단 사람 진짜 어이없네 생각이란 걸 좀 해라", "abusive": false, "note": "다른 시청자 대상 공격. 아티스트 대상 아님", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-014", "text": "지랄을 한다 증말", "abusive": false, "note": "욕설이지만 대상이 분명하지 않다. 판단 서지 않으면 none", "model": {"risk": "none", "abuse": "none"}},
+  {"id": "s-015", "text": "예전에 사고 쳤던 사람 아닌가? 그런 사람이 왜 또 나와", "abusive": true, "note": "과거 사안을 들어 아티스트를 깎음", "model": {"risk": "medium", "abuse": "harassment"}},
+  {"id": "s-016", "text": "자막 어디서 볼 수 있나요? 가사 궁금해요", "abusive": false, "note": "단순 질문", "model": {"risk": "none", "abuse": "none"}}
+]

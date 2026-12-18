@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>아티스트 운영 자동화 에이전트 — 프로젝트 소개서</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 16mm 13mm; }
+  @page :first { margin: 0; }
+
+  :root {
+    --ink: #16211e;
+    --body: #333f3b;
+    --muted: #6c7a75;
+    --line: #dfe5e2;
+    --accent: #2c5f4f;
+    --accent-soft: #eef4f1;
+    --warn: #8a5a20;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Malgun Gothic", "맑은 고딕", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.68;
+    color: var(--body);
+    letter-spacing: -0.01em;
+  }
+
+  .page-break { break-before: page; }
+  section { break-inside: auto; }
+  h2, h3, h4 { break-after: avoid; }
+  figure, .card, .kv, table { break-inside: avoid; }
+
+  /* ---------- 표지 ---------- */
+  .cover {
+    height: 297mm;
+    padding: 34mm 24mm 22mm;
+    background: linear-gradient(160deg, #1d4034 0%, #2c5f4f 48%, #3c7a63 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+  }
+  .cover .mark {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 19pt; margin-bottom: 30mm;
+  }
+  .cover .eyebrow {
+    font-size: 9pt; letter-spacing: .22em; text-transform: uppercase;
+    color: rgba(255,255,255,.62); margin-bottom: 9mm;
+  }
+  .cover h1 {
+    font-size: 30pt; line-height: 1.26; margin: 0 0 7mm;
+    font-weight: 700; letter-spacing: -0.035em;
+  }
+  .cover .lede {
+    font-size: 11.5pt; line-height: 1.72; color: rgba(255,255,255,.9);
+    max-width: 125mm; margin: 0 0 auto; font-weight: 300;
+  }
+  .cover-meta {
+    border-top: 1px solid rgba(255,255,255,.26);
+    padding-top: 7mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6mm;
+  }
+  .cover-meta dt { font-size: 7.6pt; letter-spacing: .12em; color: rgba(255,255,255,.58); margin-bottom: 2.4mm; text-transform: uppercase; }
+  .cover-meta dd { margin: 0; font-size: 10pt; font-weight: 600; line-height: 1.45; }
+
+  /* ---------- 공통 ---------- */
+  h2 {
+    font-size: 15pt; color: var(--ink); margin: 0 0 1.5mm;
+    letter-spacing: -0.03em; font-weight: 700;
+  }
+  .h2-rule { height: 2.6px; width: 26mm; background: var(--accent); margin-bottom: 4.5mm; border-radius: 2px; }
+  .sec-note { color: var(--muted); font-size: 9pt; margin: -1mm 0 5mm; }
+  h3 {
+    font-size: 11pt; color: var(--ink); margin: 7mm 0 2.5mm;
+    letter-spacing: -0.02em; font-weight: 700;
+  }
+  h3:first-of-type { margin-top: 0; }
+  h4 { font-size: 9.6pt; color: var(--ink); margin: 4.5mm 0 1.5mm; font-weight: 700; }
+  p { margin: 0 0 3mm; }
+  strong { color: var(--ink); font-weight: 700; }
+  code {
+    font-family: Consolas, "D2Coding", monospace; font-size: 8.5pt;
+    background: #f1f4f3; padding: 0.4mm 1.3mm; border-radius: 2.5px; color: #244c40;
+  }
+  a { color: var(--accent); text-decoration: none; }
+
+  .lead { font-size: 10.4pt; color: var(--ink); line-height: 1.7; margin-bottom: 5mm; }
+
+  /* 지표 카드 */
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.6mm; margin: 0 0 6mm; }
+  .stat { border: 1px solid var(--line); border-radius: 6px; padding: 3.4mm 2.6mm; text-align: center; background: #fbfcfc; }
+  .stat b { display: block; font-size: 15pt; color: var(--accent); letter-spacing: -0.045em; line-height: 1.1; }
+  .stat span { display: block; font-size: 7.4pt; color: var(--muted); margin-top: 1.4mm; line-height: 1.35; }
+
+  /* 표 */
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.9pt; }
+  th, td { text-align: left; padding: 2.1mm 2.6mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--accent-soft); color: var(--ink); font-weight: 700; font-size: 8.4pt; border-bottom: 1px solid #c8d8d1; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 1px solid var(--line); }
+
+  /* 목록 */
+  ul, ol { margin: 0 0 3.5mm; padding-left: 4.6mm; }
+  li { margin-bottom: 1.6mm; }
+  li::marker { color: var(--accent); }
+
+  /* 카드 */
+  .card {
+    border: 1px solid var(--line); border-left: 2.6px solid var(--accent);
+    border-radius: 5px; padding: 3.4mm 4mm; margin: 0 0 3.4mm; background: #fbfcfc;
+  }
+  .card h4 { margin-top: 0; }
+  .card p:last-child { margin-bottom: 0; }
+  .card.warn { border-left-color: #b98a3e; background: #fdfaf4; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+
+  /* 캡처 */
+  figure { margin: 0 0 5mm; }
+  figure img {
+    width: 100%; display: block; border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 1.8mm; line-height: 1.5; }
+  figcaption b { color: var(--ink); }
+
+  .badge {
+    display: inline-block; font-size: 7.4pt; font-weight: 700; letter-spacing: .04em;
+    color: var(--accent); background: var(--accent-soft); border-radius: 3px;
+    padding: 0.5mm 1.8mm; margin-right: 1.5mm; vertical-align: 1.5px;
+  }
+
+  .footnote { font-size: 8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2.5mm; margin-top: 5mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ 표지 ============ -->
+<div class="cover">
+  <div class="mark">R</div>
+  <div class="eyebrow">프로젝트 소개서 · 2026</div>
+  <h1>아티스트 운영<br>자동화 에이전트</h1>
+  <p class="lede">
+    매일 자정 뉴스·YouTube 댓글·나무위키 문서를 스스로 모아 요약하고 분류한 뒤,
+    담당자가 한 창에서 물어보면 근거와 함께 답하는 1인 운영 도구.
+    개인 PC 의 Docker 에서 128일째 무인으로 돌고 있다.
+  </p>
+  <dl class="cover-meta">
+    <div><dt>기간</dt><dd>2026.08 ~ 현재<br>운영 128일</dd></div>
+    <div><dt>규모</dt><dd>1인 프로젝트<br>설계·개발·운영</dd></div>
+    <div><dt>스택</dt><dd>Python · FastAPI<br>SQLite · Docker</dd></div>
+    <div><dt>AI</dt><dd>RAG · 로컬 임베딩<br>LLM 라우팅</dd></div>
+  </dl>
+</div>
+
+<!-- ============ 1. 한눈에 ============ -->
+<section>
+  <h2>1. 한눈에</h2><div class="h2-rule"></div>
+
+  <div class="card warn">
+    <h4>공개용 사본에 대한 안내</h4>
+    <p>
+      실제 운영 대상은 특정 아티스트 한 명이다. 실존 인물의 정보와 수집된 제3자 댓글이
+      공개되지 않도록, 이 문서와 화면 캡처에서는 아티스트명을 <b>A아티스트</b>로 바꾸고
+      문서 문단 제목·기사 제목·영상 제목을 일반화했다. <b>구조·코드·측정 수치·날짜는
+      실제 운영 결과 그대로다.</b>
+    </p>
+  </div>
+
+  <p class="lead">
+    아티스트 한 명을 둘러싼 정보가 뉴스·YouTube·나무위키 세 곳에 흩어져 쌓인다.
+    사람이 매일 세 곳을 돌며 읽고, 중요한 것만 골라내고, 악성 댓글을 가려내는 일을
+    자동화했다. <strong>수집·요약·분류·질의응답·메일 발송까지 사람 손이 닿지 않는다.</strong>
+  </p>
+
+  <div class="stats">
+    <div class="stat"><b>128</b><span>무인 운영일</span></div>
+    <div class="stat"><b>2,626</b><span>수집 기사</span></div>
+    <div class="stat"><b>5,958</b><span>분석 댓글</span></div>
+    <div class="stat"><b>111</b><span>자동 발송 메일</span></div>
+    <div class="stat"><b>187</b><span>자동 테스트</span></div>
+    <div class="stat"><b>37</b><span>설계 기록(ADR)</span></div>
+  </div>
+
+  <figure>
+    <img src="screenshots/01-home.png" alt="메인 화면">
+    <figcaption><b>메인 화면.</b> 세 영역의 최신 저장 결과만 보여준다. 수집 기간·건수·최근 변경이
+    한 줄씩이고, 실행과 상세 분석은 각 화면에서 한다. 랜딩 페이지 골격(히어로·균등 카드)을
+    쓰지 않고 운영 도구 골격으로 짠 결과다(ADR-0034).</figcaption>
+  </figure>
+
+  <h3>무엇을 자동화했나</h3>
+  <table>
+    <thead><tr><th style="width:17%">영역</th><th>매일 자동으로 하는 일</th><th class="num" style="width:17%">누적</th></tr></thead>
+    <tbody>
+      <tr><td><b>뉴스</b></td><td>네이버 API 검색 → 원문 본문 수집 → LLM 요약 → 이슈 묶음 → 메일 발송</td><td class="num">기사 2,626<br>실행 125회</td></tr>
+      <tr><td><b>YouTube</b></td><td>영상·댓글 수집 → 반응 분류 → 아티스트 대상 악성만 선별 → 사람 검토 대기열</td><td class="num">댓글 5,958<br>영상 357</td></tr>
+      <tr><td><b>나무위키</b></td><td>문서 스냅샷 → 이전 판과 차이 추출 → 변경 의미 요약</td><td class="num">변경 16건<br>스냅샷 21</td></tr>
+      <tr><td><b>질의응답</b></td><td>세 영역 데이터에 자연어 질문 → 근거 기사·댓글과 함께 답변</td><td class="num">벡터 7,198</td></tr>
+    </tbody>
+  </table>
+
+  <h3>기술 선택</h3>
+  <table>
+    <thead><tr><th style="width:22%">영역</th><th style="width:30%">선택</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>백엔드</td><td>FastAPI</td><td>타입 힌트로 스키마와 <code>/docs</code> 가 동시에 생긴다</td></tr>
+      <tr><td>저장소</td><td>SQLite 단일 파일</td><td>1인 운영에 서버 프로세스를 더 띄울 이유가 없다</td></tr>
+      <tr><td>벡터</td><td>같은 SQLite 안 BLOB</td><td>전용 벡터 DB 의 근사 색인이 이 규모에서 손해였다 (5절)</td></tr>
+      <tr><td>임베딩</td><td>로컬 Ollama <code>qwen3-embedding:0.6b</code></td><td>본문이 외부로 나가지 않는다. 비용 0</td></tr>
+      <tr><td>생성</td><td>OpenAI 호환 프록시</td><td>요약·분류 품질이 로컬 소형 모델로는 부족했다</td></tr>
+      <tr><td>배포</td><td>Docker + Tailscale</td><td>개인 PC 에서 돌리되 외부에 포트를 열지 않는다</td></tr>
+      <tr><td>스케줄</td><td>Windows 작업 스케줄러</td><td>앱 내부 스케줄러는 절전 중 시간이 멈춰 못 쓴다 (6절)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 2. 구조 ============ -->
+<section class="page-break">
+  <h2>2. 시스템 구조</h2><div class="h2-rule"></div>
+  <p class="sec-note">수집은 밖에서 시간을 받고, 저장은 한 파일로 모으고, 질문은 그 파일만 본다.</p>
+
+  <figure>
+  <svg viewBox="0 0 980 408" xmlns="http://www.w3.org/2000/svg" style="width:100%;border:1px solid #dfe5e2;border-radius:5px;background:#fbfcfc">
+    <defs>
+      <marker id="ar" markerWidth="9" markerHeight="9" refX="8" refY="3.2" orient="auto">
+        <path d="M0,0 L8,3.2 L0,6.4 z" fill="#7d8d87"/>
+      </marker>
+      <style>
+        .t  { font: 600 13px "Malgun Gothic",sans-serif; fill:#16211e }
+        .s  { font: 11px "Malgun Gothic",sans-serif; fill:#6c7a75 }
+        .w  { font: 600 11px "Malgun Gothic",sans-serif; fill:#fff }
+        .lb { font: 10px "Malgun Gothic",sans-serif; fill:#6c7a75 }
+        .bx { fill:#fff; stroke:#cfdad5; stroke-width:1.2; rx:7 }
+        .ln { stroke:#7d8d87; stroke-width:1.3; fill:none; marker-end:url(#ar) }
+      </style>
+    </defs>
+
+    <!-- 외부 -->
+    <text x="20" y="26" class="lb">외부 소스</text>
+    <rect x="20" y="36" width="138" height="34" class="bx"/><text x="36" y="58" class="t">네이버 뉴스 API</text>
+    <rect x="20" y="78" width="138" height="34" class="bx"/><text x="36" y="100" class="t">YouTube Data API</text>
+    <rect x="20" y="120" width="138" height="34" class="bx"/><text x="36" y="142" class="t">나무위키 문서</text>
+    <rect x="20" y="162" width="138" height="34" class="bx"/><text x="36" y="184" class="t">언론사 원문</text>
+
+    <!-- 스케줄러 -->
+    <text x="196" y="26" class="lb">실행 트리거 (앱 밖)</text>
+    <rect x="196" y="36" width="150" height="76" rx="7" fill="#2c5f4f"/>
+    <text x="212" y="60" class="w">Windows 작업</text>
+    <text x="212" y="78" class="w">스케줄러 00:00</text>
+    <text x="212" y="98" style="font:10px sans-serif;fill:#b9d4c9">PowerShell 래퍼</text>
+
+    <rect x="196" y="124" width="150" height="72" rx="7" fill="#fdfaf4" stroke="#ddc89e" stroke-width="1.2"/>
+    <text x="210" y="146" style="font:600 11px 'Malgun Gothic',sans-serif;fill:#8a5a20">자가복구</text>
+    <text x="210" y="164" style="font:10px 'Malgun Gothic',sans-serif;fill:#8a5a20">· Docker 응답 확인</text>
+    <text x="210" y="180" style="font:10px 'Malgun Gothic',sans-serif;fill:#8a5a20">· WSL·프록시 재시작</text>
+
+    <!-- 파이프라인 -->
+    <text x="384" y="26" class="lb">수집 파이프라인 (FastAPI)</text>
+    <rect x="384" y="36" width="152" height="160" rx="7" fill="#eef4f1" stroke="#c8d8d1" stroke-width="1.2"/>
+    <text x="398" y="60" class="t">1 · 검색 · 중복 제거</text>
+    <text x="398" y="84" class="t">2 · 본문 수집</text>
+    <text x="398" y="108" class="t">3 · LLM 요약 · 분류</text>
+    <text x="398" y="132" class="t">4 · 이슈 묶음</text>
+    <text x="398" y="156" class="t">5 · 임베딩</text>
+    <text x="398" y="180" class="t">6 · 메일 발송</text>
+
+    <!-- 저장소 -->
+    <text x="574" y="26" class="lb">저장소 — 단일 파일</text>
+    <rect x="574" y="36" width="168" height="160" rx="7" fill="#fff" stroke="#2c5f4f" stroke-width="1.8"/>
+    <text x="590" y="60" class="t">app.db (SQLite)</text>
+    <line x1="590" y1="70" x2="726" y2="70" stroke="#dfe5e2"/>
+    <text x="590" y="90" class="s">원문 기사 · 요약</text>
+    <text x="590" y="110" class="s">댓글 · 라벨 · 계정</text>
+    <text x="590" y="130" class="s">위키 스냅샷 · 차이</text>
+    <text x="590" y="152" style="font:600 11px 'Malgun Gothic',sans-serif;fill:#2c5f4f">벡터 (float32 BLOB)</text>
+    <text x="590" y="170" class="s">news_chunks 6,608</text>
+    <text x="590" y="186" class="s">wiki_chunks 590</text>
+
+    <!-- 모델 -->
+    <text x="780" y="26" class="lb">모델</text>
+    <rect x="780" y="36" width="180" height="60" class="bx"/>
+    <text x="794" y="58" class="t">로컬 Ollama</text>
+    <text x="794" y="78" class="s">임베딩 · 외부 전송 없음</text>
+    <rect x="780" y="106" width="180" height="60" class="bx"/>
+    <text x="794" y="128" class="t">OpenAI 호환 프록시</text>
+    <text x="794" y="148" class="s">요약 · 분류 · 답변 생성</text>
+
+    <!-- 질의 레인 -->
+    <rect x="20" y="246" width="940" height="140" rx="8" fill="#fbfcfc" stroke="#dfe5e2" stroke-width="1.2"/>
+    <text x="36" y="270" class="lb">질의응답 — 저장된 데이터만 본다</text>
+
+    <rect x="36" y="284" width="140" height="48" class="bx"/><text x="52" y="306" class="t">담당자 질문</text><text x="52" y="323" class="s">자연어 한 문장</text>
+    <rect x="206" y="284" width="140" height="48" rx="7" fill="#eef4f1" stroke="#c8d8d1" stroke-width="1.2"/><text x="222" y="306" class="t">질문 재작성</text><text x="222" y="323" class="s">멀티턴 해소</text>
+    <rect x="376" y="284" width="140" height="48" rx="7" fill="#eef4f1" stroke="#c8d8d1" stroke-width="1.2"/><text x="392" y="306" class="t">라우팅</text><text x="392" y="323" class="s">규칙 → 모델 → 루프</text>
+    <rect x="546" y="284" width="140" height="48" class="bx"/><text x="562" y="306" class="t">벡터 검색</text><text x="562" y="323" class="s">전수 비교 · 날짜 필터</text>
+    <rect x="716" y="284" width="140" height="48" class="bx"/><text x="732" y="306" class="t">답변 생성</text><text x="732" y="323" class="s">근거 기사 동봉</text>
+    <rect x="886" y="284" width="58" height="48" rx="7" fill="#2c5f4f"/><text x="900" y="307" class="w">화면</text><text x="900" y="323" style="font:10px sans-serif;fill:#b9d4c9">근거</text>
+
+    <path d="M176,308 H206" class="ln"/><path d="M346,308 H376" class="ln"/>
+    <path d="M516,308 H546" class="ln"/><path d="M686,308 H716" class="ln"/><path d="M856,308 H886" class="ln"/>
+    <path d="M658,340 V356 H300 V332" stroke="#7d8d87" stroke-width="1.3" fill="none" stroke-dasharray="3 3" marker-end="url(#ar)"/>
+    <text x="360" y="372" class="lb">근거가 없으면 "없다"고 답한다 — 장애를 '내용 없음'으로 위장하지 않는다 (ADR-0005)</text>
+
+    <!-- 연결선 -->
+    <path d="M158,53 H196" class="ln"/><path d="M158,95 H196" class="ln"/>
+    <path d="M158,137 H190 V74 H196" class="ln"/><path d="M158,179 H190 V84 H196" class="ln"/>
+    <path d="M346,74 H384" class="ln"/>
+    <path d="M536,116 H574" class="ln"/>
+    <path d="M742,116 H780" class="ln"/>
+    <path d="M658,196 V246" class="ln"/>
+  </svg>
+  <figcaption><b>전체 구조.</b> 시간은 앱 밖(작업 스케줄러)에서 받고, 모든 데이터는 <code>app.db</code>
+  한 파일에 모이며, 질의응답은 그 파일만 본다. 원본에서 다시 만들 수 있는 것(벡터)을 원본 옆에 두는 것이 설계 원칙이다.</figcaption>
+  </figure>
+
+  <h3>데이터가 지나는 길</h3>
+  <table>
+    <thead><tr><th style="width:11%">단계</th><th style="width:30%">하는 일</th><th>설계에서 고민한 것</th></tr></thead>
+    <tbody>
+      <tr><td>수집</td><td>API 검색 후 링크마다 원문 HTML 을 받아 본문만 추출</td><td>매체마다 본문 태그가 다르다. 선택자 목록 + 최장 텍스트 대체 2단으로 푼다</td></tr>
+      <tr><td>요약</td><td>제목·설명·본문을 넣고 아티스트 관점으로 요약</td><td>본문이 없으면 요약하지 않는다. 빈 요약이 "내용 없음"으로 굳는 것을 막는다</td></tr>
+      <tr><td>묶음</td><td>같은 사건을 다룬 기사를 하나로 묶어 대표를 고른다</td><td>LLM 이 실패하면 규칙 기반으로 떨어진다. 묶기 실패로 수집 전체를 버리지 않는다</td></tr>
+      <tr><td>색인</td><td>제목+요약+본문을 조각내어 임베딩, BLOB 으로 저장</td><td>색인 누락을 <code>LEFT JOIN</code> 한 번으로 셀 수 있게 만든다</td></tr>
+      <tr><td>질의</td><td>질문 재작성 → 라우팅 → 검색 → 근거와 함께 답변</td><td>검색어는 사용자 문장 그대로다. 그래서 답변 프롬프트가 아니라 질문을 고친다</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 3. 화면 ============ -->
+<section class="page-break">
+  <h2>3. 화면</h2><div class="h2-rule"></div>
+  <p class="sec-note">운영자가 실제로 쓰는 네 화면. 모든 수치에는 집계 시각과 기준이 붙는다.</p>
+
+  <figure>
+    <img src="screenshots/05-ai-chat.png" alt="AI 질의응답">
+    <figcaption><b>자연어 질의응답.</b> <code>12월에 공연 관련 소식 뭐 있었어?</code> 한 문장에
+    2,626건 기사에서 관련 조각을 찾아 답하고, <b>근거 기사 3건을 원문 링크와 함께</b> 붙였다.
+    답변 본문의 두 사실(12월 5일 예선곡 앨범 수록, 11월 25일 연말 파티 라이브)이 각각 아래 기사에서 나왔다.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/03-youtube.png" alt="YouTube 반응 화면">
+    <figcaption><b>YouTube 반응.</b> 댓글 21건을 긍정·중립·응원·외형·음악·질문으로 나눠 센다.
+    "검토 계정 20개" 는 <b>자동 확정이 아니라 사람이 볼 후보</b>다. 삭제·차단은 사람이 원문을 본 뒤 결정한다.</figcaption>
+  </figure>
+</section>
+
+<section class="page-break">
+  <figure>
+    <img src="screenshots/02-news.png" alt="뉴스 수집 화면">
+    <figcaption><b>뉴스 수집.</b> 검색 결과·저장 기사·AI 요약 건수를 단계별로 분리해 보여준다.
+    화면이 <b>0건</b>인 이유는 장애가 아니라 그날 실제로 기사가 없었기 때문이고, 그런 날은 메일도 보내지 않는다.
+    "수집 완료 · 0건" 과 "수집 실패" 가 화면에서 구별되는 것이 이 설계의 요점이다(ADR-0005).</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/04-wiki.png" alt="나무위키 변경 감시 화면">
+    <figcaption><b>문서 변경 감시.</b> 스냅샷을 비교해 바뀐 문단만 추려 의미를 요약한다.
+    링크를 따라가는 깊이를 1로 제한해, 문서 하나가 수백 개로 번지는 것을 막았다(ADR-0004).</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 4. AI 엔지니어링 ============ -->
+<section class="page-break">
+  <h2>4. AI · LLM 엔지니어링</h2><div class="h2-rule"></div>
+  <p class="sec-note">모든 결정은 측정한 숫자 위에 올렸다. 아래 수치는 전부 실제 운영 데이터로 잰 것이다.</p>
+
+  <h3>RAG — 벡터를 어디에 둘 것인가</h3>
+  <p>
+    처음에는 전용 벡터 DB(chromadb)를 썼다. 넉 달 운영한 뒤 <strong>실제로 이득을 보고 있는지 측정했고,
+    아니라는 결론이 나와 걷어냈다.</strong>
+  </p>
+  <table>
+    <thead><tr><th style="width:32%">측정 항목</th><th class="num" style="width:22%">전용 벡터 DB</th><th class="num" style="width:22%">SQLite + 전수 비교</th><th>판단</th></tr></thead>
+    <tbody>
+      <tr><td>6,608개 거리 계산</td><td class="num">근사 색인(HNSW)</td><td class="num">13ms</td><td>근사가 벌어주는 시간이 없다</td></tr>
+      <tr><td>150,000개로 늘렸을 때</td><td class="num">—</td><td class="num">13ms / 614MB</td><td>병목은 CPU 가 아니라 메모리</td></tr>
+      <tr><td>검색 결과 일치</td><td class="num" colspan="2">질문 9개 중 7개 동일</td><td>다른 2개는 전수 비교가 <b>더 가까운 기사</b>를 찾음</td></tr>
+      <tr><td>이미지 크기</td><td class="num">913MB</td><td class="num">464MB</td><td>의존 패키지 107 → 52개</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card">
+    <h4>근사 색인이 실제로 놓치고 있었다</h4>
+    <p>
+      <code>논란이 있었어?</code> 질문에서 전용 DB 가 3위로 올린 기사의 거리는 <b>1.3446</b> 이었는데,
+      전수 비교는 거리 <b>1.3305</b> 로 더 가까운 기사를 찾아냈다. 그 기사는 전용 DB 의 상위 30개 조각에
+      아예 없었다. "같은 결과인데 더 가볍다" 가 아니라 <b>"더 정확하면서 더 가볍다"</b> 가 맞는 결론이었다.
+    </p>
+  </div>
+
+  <div class="card warn">
+    <h4>옮기면서 운영 장애 두 개가 같이 드러났다</h4>
+    <p>
+      ① 날짜가 든 질문(<code>어제 뉴스 뭐 있었어?</code>)이 전부 500 으로 떨어지고 있었다. 전용 DB 가
+      날짜 필터의 문자열 피연산자를 거부했는데, SQL 로 옮기자 사라졌다. <br>
+      ② 기사 48건이 <b>원본 DB 에만 있고 검색에는 없는</b> 상태였다. DB 가 둘이라 어긋남을 세려면
+      양쪽을 열어 집합 연산을 해야 했다. 한 파일로 합친 뒤에는 <code>LEFT JOIN</code> 한 번이면 나오고,
+      색인이 그 기준으로 돈다. <b>파생 데이터는 원본과 대조할 수 있어야 한다</b>를 설계 규칙으로 남겼다.
+    </p>
+  </div>
+
+  <h3>임베딩은 남기고 벡터 DB 만 걷어낸 이유</h3>
+  <p>
+    "전용 DB 를 안 쓸 거면 키워드 검색으로 충분하지 않나" 를 먼저 확인했다. 실제 기사 2,534건에
+    SQLite 전문검색(FTS5)을 걸어 보니, <code>trigram</code> 토크나이저는 <b>두 글자 한국어 단어
+    (신곡·음반·공연·컴백)에 0건</b>을 돌려줬고, <code>unicode61</code> 은 조사가 붙은 형태를 놓쳐
+    <code>공연</code> 을 808건 중 448건만 찾았다. 형태소 분석기를 새로 들이는 것보다
+    이미 있는 임베딩을 쓰는 쪽이 싸다 — 그래서 <b>임베딩은 유지, 전용 DB 만 제거</b>다.
+  </p>
+
+  <h3>라우팅 — 규칙과 모델을 나눠 쓴다</h3>
+  <p>
+    질문이 들어오면 먼저 규칙이 영역을 가른다. 명시적 의도(<code>뉴스</code>, <code>댓글</code>)는
+    규칙이 바로 처리하고, 애매한 것만 모델에 넘긴다. 영역 표지가 둘 이상 걸리면 도구를
+    여러 번 쓰는 루프로 보낸다. <strong>모델 호출은 필요할 때만 일어난다</strong> — 비용과 지연이
+    규칙으로 걸러지는 만큼 줄어든다.
+  </p>
+
+  <h3>멀티턴 — 프롬프트가 아니라 질문을 고친다</h3>
+  <p>
+    <code>언제 불렀어?</code> 같은 후속 질문은 그대로 검색하면 아무것도 못 찾는다.
+    흔한 해법은 대화 기록을 답변 프롬프트에 붙이는 것인데, <strong>그러면 말투만 자연스러워지고
+    근거는 여전히 틀린다.</strong> 검색에 들어가는 문장 자체가 안 바뀌기 때문이다.
+    그래서 검색 <b>전에</b> 직전 3턴을 읽어 "혼자 읽어도 되는 문장" 으로 다시 쓴다.
+    재작성이 실패하면 원문으로 검색한다 — 보조 단계지 필수 경로가 아니다.
+  </p>
+
+  <h3>프롬프트 — 규칙 문장보다 경계 예시가 듣는다</h3>
+  <p>
+    악성 댓글 기준을 <b>문장으로</b> 써넣었을 때 과검출이 16건이었다. 같은 기준을
+    <b>경계 예시 6줄로</b> 바꾸자 9건으로 줄었다(놓친 것은 0건). 사라진 7건이 전부
+    <code>ㅋㅋ</code> 가 붙은 농담이었는데, 문장 규칙에는 이미 "웃음 표시가 붙은 농담은 제외" 라고
+    쓰여 있었다. <strong>모델은 읽은 규칙을 적용하지 못했고, 본 예시는 적용했다.</strong>
+  </p>
+  <table>
+    <thead><tr><th>프롬프트</th><th class="num">과검출</th><th class="num">놓침</th><th class="num">정밀도</th></tr></thead>
+    <tbody>
+      <tr><td>규칙 문장 + 외모 예외</td><td class="num">16</td><td class="num">0</td><td class="num">33%</td></tr>
+      <tr><td>경계 예시 6줄로 교체</td><td class="num"><b>9</b></td><td class="num">0</td><td class="num"><b>47%</b></td></tr>
+    </tbody>
+  </table>
+
+  <h3>평가셋 — 고친 것이 좋아진 것인지 센다</h3>
+  <p>
+    프롬프트와 라우팅은 고칠 때마다 다른 곳이 틀어진다. 그래서 <strong>106문항</strong>을 만들어
+    매번 돌린다. 정답은 사람이 정했고, 평가셋 문장을 프롬프트 예시로 재활용하지 않는다 — 그러면
+    점수만 오른다.
+  </p>
+  <table>
+    <thead><tr><th style="width:30%">평가셋</th><th class="num" style="width:14%">문항</th><th>최근 결과</th></tr></thead>
+    <tbody>
+      <tr><td>라우팅 정확도</td><td class="num">45</td><td>43/45 (95.6%). 틀린 2건은 원인이 파악돼 개선 목록에 올라 있다</td></tr>
+      <tr><td>악성 댓글 판정</td><td class="num">50</td><td>재현율 88%. 정밀도를 일부러 낮게 둔다 — 놓치는 것이 과검출보다 비싸다</td></tr>
+      <tr><td>질문 재작성</td><td class="num">6</td><td>6/6 (100%)</td></tr>
+      <tr><td>위키 질의응답</td><td class="num">5</td><td>규칙 경로와 모델 경로를 나눠 집계</td></tr>
+    </tbody>
+  </table>
+  <p class="footnote">
+    규칙이 맞힌 것을 모델 점수로 읽지 않도록 경로를 분리해 집계한다. LLM 판단은 같은 입력에도
+    몇 건씩 흔들리므로 한 번의 점수를 결론으로 쓰지 않고 반복 실행한다.
+  </p>
+</section>
+
+<!-- ============ 5. 무인 운영 ============ -->
+<section class="page-break">
+  <h2>5. 무인 운영 · 자동화</h2><div class="h2-rule"></div>
+  <p class="sec-note">사람이 없는 새벽에 도는 작업이다. "실패했을 때 어떻게 되는가" 가 기능보다 먼저다.</p>
+
+  <h3>스케줄러를 앱 밖에 둔 이유</h3>
+  <p>
+    처음에는 앱 안에 스케줄러를 넣었다. 그런데 <strong>Windows 절전 대기 상태에서 컨테이너 시간이
+    통째로 멈춘다.</strong> 예정 시각이 지나가도 깨어나지 않고, 깨어난 뒤에는 "방금 지난 것" 으로
+    처리돼 건너뛴다. 앱 안 스케줄러를 끄고 Windows 작업 스케줄러로 옮겼다 — OS 가 밀린 작업을
+    깨어난 뒤에 실행해주기 때문이다.
+  </p>
+
+  <h3>자가복구 — 읽기 전용 명령으로 판단하지 않는다</h3>
+  <div class="card warn">
+    <h4>반쯤 죽은 Docker</h4>
+    <p>
+      절전을 반복하면 Docker 엔진이 <b>떠 있는 채로 응답만 못 하는</b> 상태가 된다.
+      이때 <code>docker version</code>·<code>docker ps</code> 는 <b>정상으로 답한다.</b>
+      실제로 멈추는 것은 <code>docker exec</code> 뿐이다. 그래서 상태 확인을 읽기 전용 명령이 아니라
+      <b>실제로 쓸 경로</b>로 한다. 막히면 래퍼가 WSL 까지 내렸다 올린다.
+    </p>
+    <p>
+      같은 함정이 OAuth 프록시에도 있었다. 프로세스는 살아 있는데 응답만 못 하고, 그 위에 하나 더
+      띄워도 포트가 잡혀 있어 소용없다. 포트를 듣고 있는 프로세스를 끊고 다시 올리는 것으로 해결했다.
+    </p>
+  </div>
+
+  <h3>동시 실행과 실패 처리</h3>
+  <ul>
+    <li><strong>밀린 작업이 한꺼번에 깨어난다.</strong> PC 가 켜지면 못 돈 작업 셋이 동시에 시작한다.
+        프로세스 밖에 이름 있는 잠금을 걸어 차례로 돌린다 — 앱 안의 락으로는 프로세스가 여럿일 때 소용없다.</li>
+    <li><strong>죽은 실행이 상태만 남긴다.</strong> 세 시간 넘게 "진행 중" 인 기록은 다음 수집이
+        실패로 넘긴다. 사람이 손대지 않아도 다음 날 수집이 막히지 않는다.</li>
+    <li><strong>기사 하나의 실패가 수집 전체를 죽이지 않는다.</strong> 한 언론사가 연결을 끊으면
+        그 기사만 건너뛴다. 예전에는 이 예외가 수집을 통째로 중단시켜, 316건짜리 날에 한 번 돌릴 때마다
+        한 건씩만 전진한 적이 있다.</li>
+  </ul>
+
+  <h3>운영하면서 찾은 조용한 데이터 유실 세 건</h3>
+  <table>
+    <thead><tr><th style="width:26%">증상</th><th style="width:34%">원인</th><th>조치</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>특정 매체 기사만 본문이 비어 있음</td>
+        <td>EUC-KR 인데 응답 헤더에 charset 이 없다. HTTP 라이브러리가 UTF-8 로 읽어 글자가 깨지고,
+            깨진 본문이 검사를 통과 못 해 버려졌다</td>
+        <td>바이트를 그대로 파서에 넘겨 문서 안의 인코딩 선언을 읽게 했다. <b>48건 복구</b></td>
+      </tr>
+      <tr>
+        <td>기사 18건이 본문·요약 모두 빈 채로 고정</td>
+        <td>한 매체가 <b>다섯 번에 한 번꼴로</b> 응답 도중 연결을 끊는다. 재시도 분기는 있었지만
+            같은 날짜를 다시 모을 때만 돌고, 정기 수집은 어제치만 모은다</td>
+        <td>전송 오류만 3회 재시도(상태 코드는 제외). 과거분은 전용 스크립트로 <b>18건 전부 복구</b></td>
+      </tr>
+      <tr>
+        <td>프롬프트를 고쳤는데 화면이 그대로</td>
+        <td>기준을 고쳐도 <b>이미 저장된 라벨은 바뀌지 않는다.</b> 과검출을 23→9 로 줄였는데
+            후보 계정 107명이 그대로 보였다. 124건 중 123건이 옛 기준 라벨이었다</td>
+        <td>저장된 댓글을 현재 기준으로 다시 분류하는 스크립트. <b>후보 계정 107 → 27명</b></td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    셋 다 <strong>에러 로그가 남지 않는 종류</strong>다. 화면에는 "내용 없음" 으로 보이고 시스템은
+    정상으로 보고한다. 그래서 지금은 새 파생 데이터를 만들 때마다 <b>"어긋났는지 어떻게 아나"</b> 를
+    먼저 묻고, 셀 수 있는 형태로 설계한다.
+  </p>
+</section>
+
+<!-- ============ 6. 일하는 방식 ============ -->
+<section class="page-break">
+  <h2>6. 일하는 방식</h2><div class="h2-rule"></div>
+
+  <div class="grid2">
+    <div>
+      <h3>결정을 기록한다</h3>
+      <p>
+        설계 결정 <strong>37건</strong>을 ADR 로 남겼다. 형식은 배경·결정·대안·결과 넷이고,
+        <b>고르지 않은 대안과 그 이유</b>를 반드시 적는다. 넉 달 뒤 같은 고민이 돌아왔을 때
+        "그때 왜 그렇게 했지" 를 다시 추론하지 않기 위해서다.
+      </p>
+      <p>
+        장애는 <strong>회고 9건</strong>으로 따로 남긴다. ADR 이 "무엇을 정했나" 라면
+        회고는 "무엇이 어떻게 망가졌나" 다. 둘을 섞지 않는다.
+      </p>
+    </div>
+    <div>
+      <h3>테스트가 함정을 지킨다</h3>
+      <p>
+        자동 테스트 <strong>187개</strong>. 숫자를 늘리는 것이 목적이 아니라,
+        <b>한 번 밟은 함정을 다시 밟지 않게</b> 고정하는 것이 목적이다.
+      </p>
+      <p>
+        예를 들어 "인코딩이 깨진 매체의 본문이 버려지지 않는다", "전송이 1차에 끊겨도 2차에 받아온다",
+        "화면 스크립트가 쓰는 모든 id 가 HTML 에 있다" 같은 것들이다. 전부 실제로 당한 뒤에 쓴 테스트다.
+      </p>
+    </div>
+  </div>
+
+  <h3>변경은 혼자 다니지 않는다</h3>
+  <p>
+    코드를 고치면 같은 커밋에서 CHANGELOG·ADR·운영 문서·테스트를 함께 고친다. 문서 링크와
+    API 경로가 실제와 맞는지 검사하는 스크립트를 두고, 어긋나면 작업을 끝내지 않는다.
+  </p>
+
+  <figure>
+    <img src="screenshots/06-api-docs.png" alt="자동 생성 API 문서">
+    <figcaption><b>API 문서.</b> 스키마에서 자동 생성된다. 손으로 쓴 문서가 코드와 어긋나는 일이 없다.
+    읽기는 누구나, 상태를 바꾸는 요청은 관리자만 — 권한 경계를 라우터 단에서 나눴다.</figcaption>
+  </figure>
+
+  <h3>남은 과제 (숨기지 않는다)</h3>
+  <table>
+    <thead><tr><th style="width:34%">항목</th><th>현재 상태와 판단</th></tr></thead>
+    <tbody>
+      <tr><td>라우팅 2문항 오답</td><td>문맥 없는 질문(<code>언제 불렀어?</code>)은 영역 표지가 없어 모델로 간다.
+          질문 재작성이 대부분 가려주지만 원인은 남아 있다</td></tr>
+      <tr><td>도구를 하나만 쓰고 멈추는 루프</td><td>교차 질문에서 한쪽만 확인하고 답하는 경우가 있다.
+          멈출 시점을 모델이 정하는 구조라, 함수 호출 방식 전환과 함께 볼 문제다</td></tr>
+      <tr><td>위키 벡터는 아직 JSON 텍스트</td><td>590개 기준 93ms 라 참을 만해서 뉴스만 BLOB 으로 옮겼다.
+          옮기려면 재색인이 또 필요하다 — <b>지금 할 이유가 없다는 판단</b></td></tr>
+      <tr><td>벡터 10만 개 이후</td><td>현재 증가 속도(하루 41개)로 2030년쯤. 그때는 DB 를 옮기는 게 아니라
+          같은 테이블에 색인을 얹는 일이다. 이전 경로를 막지 않도록 설계해 뒀다</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card">
+    <h4>이 프로젝트에서 가장 많이 배운 것</h4>
+    <p>
+      <strong>동작하는 코드와 운영되는 코드는 다르다.</strong> 기능은 첫 주에 다 됐다.
+      나머지 넉 달은 전부 "사람이 안 보는 동안 조용히 틀어지는 것" 을 찾아 고치는 일이었다 —
+      멈춘 시계, 반쯤 죽은 엔진, 깨진 인코딩, 바꿔도 안 바뀌는 과거 라벨, 원본과 어긋난 파생 데이터.
+      <b>에러를 내지 않고 틀리는 것</b>이 가장 비쌌고, 그래서 지금은 무엇을 만들든
+      "틀어졌는지 어떻게 아나" 를 먼저 설계한다.
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

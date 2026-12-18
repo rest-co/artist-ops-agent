@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <title>A아티스트 뉴스 에이전트</title>
+    <link rel="stylesheet" href="/static/styles.css?v=22" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/news" aria-label="뉴스 Agent 홈">
+        <span class="brand-mark">N</span>
+        <span>
+          <strong>Artist Ops</strong>
+        </span>
+      </a>
+      <div class="system-status">
+        <nav class="agent-nav" aria-label="Agent 기능 이동">
+          <a class="main-nav" href="/">메인</a>
+          <a class="active" href="/news">뉴스</a>
+          <a href="/youtube">YouTube</a>
+          <a href="/wiki">나무위키</a>
+        </nav>
+        <span class="status-dot"></span>
+        <span id="systemStatus">서버 연결 중</span>
+        <button id="adminModeButton" class="admin-mode-button" type="button">관리자 모드</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero news-hero">
+        <div>
+          <h1 class="page-title">뉴스 수집</h1>
+          <p class="hero-copy">
+            매일 자정, 전날 00시부터 오늘 00시 직전까지의 A아티스트 뉴스를 수집하고 기사 본문과 AI 요약을 한 화면에 정리합니다.
+          </p>
+        </div>
+        <button id="runNewsButton" class="primary-button" data-admin-only type="button" hidden>
+          <span>지금 수집</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+      </section>
+
+      <section class="metric-grid" aria-label="뉴스 수집 현황">
+        <article class="metric-card accent-card">
+          <p>실행 상태</p>
+          <strong id="runStatus">확인 중</strong>
+          <span id="runDescription">데이터를 불러오고 있습니다.</span>
+        </article>
+        <article class="metric-card">
+          <p>검색 결과</p>
+          <strong><span id="foundCount">0</span><small>건</small></strong>
+          <span>네이버 뉴스 API 결과</span>
+        </article>
+        <article class="metric-card">
+          <p>저장 기사</p>
+          <strong><span id="savedCount">0</span><small>건</small></strong>
+          <span>중복 제거 후 저장</span>
+        </article>
+        <article class="metric-card">
+          <p>AI 요약</p>
+          <strong><span id="summarizedCount">0</span><small>건</small></strong>
+          <span id="lastCompleted">아직 실행되지 않음</span>
+        </article>
+      </section>
+
+      <section class="news-layout">
+        <article class="panel news-period-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>수집 기준</h2>
+            </div>
+            <span id="configBadge" class="badge neutral">확인 중</span>
+          </div>
+          <dl class="period-list">
+            <div><dt>검색 키워드</dt><dd id="newsKeyword">A아티스트</dd></div>
+            <div><dt>시작 시각</dt><dd id="windowStart">—</dd></div>
+            <div><dt>종료 시각</dt><dd id="windowEnd">—</dd></div>
+            <div><dt>자동 실행</dt><dd id="newsSchedule">매일 00:00 KST</dd></div>
+          </dl>
+          <p class="period-rule">시작 시각은 포함하고 종료 시각은 포함하지 않습니다.</p>
+        </article>
+
+        <article class="panel news-list-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>수집된 뉴스</h2>
+            </div>
+            <span id="articleBadge" class="badge neutral">0건</span>
+          </div>
+          <div id="newsArticles" class="news-articles">
+            <div class="skeleton"></div>
+            <div class="skeleton short"></div>
+          </div>
+        </article>
+      </section>
+
+
+      <section class="policy-note">
+        <p>
+          Agent 1은 뉴스 검색·본문 수집·요약·웹 미리보기까지만 자동화합니다.
+          이메일 발송은 별도 승인 전에는 수행하지 않습니다.
+        </p>
+        <a href="/docs">API 문서</a>
+      </section>
+    </main>
+
+    <button id="newsChatOpen" class="chat-fab" type="button" aria-label="뉴스 AI 채팅 열기">
+      
+      <strong>AI에게 묻기</strong>
+    </button>
+
+    <div id="newsChatOverlay" class="chat-overlay" hidden></div>
+    <aside id="newsChatDrawer" class="chat-drawer" aria-hidden="true">
+      <div class="chat-header">
+        <div>
+          <h2>저장된 뉴스에 물어보세요</h2>
+        </div>
+        <button id="newsChatClose" type="button" aria-label="뉴스 채팅 닫기">×</button>
+      </div>
+      <div id="newsChatMessages" class="chat-body" aria-live="polite">
+        <div class="assistant-message">
+          저장된 뉴스와 같은 뉴스 그룹 기사만 검색해 답할게. 답변에는 기사 제목, 발행일, 원문 링크가 함께 표시돼.
+        </div>
+        <div class="suggestions">
+          <button type="button">최근 뉴스 알려줘</button>
+          <button type="button">A아티스트 신곡 관련 뉴스가 언제 나왔어?</button>
+          <button type="button">같은 뉴스로 묶인 기사도 모두 알려줘</button>
+        </div>
+      </div>
+      <form id="newsChatForm" class="chat-input">
+        <input id="newsChatInput" type="text" placeholder="저장된 A아티스트 뉴스에 대해 질문하세요" autocomplete="off" />
+        <button id="newsChatSubmit" type="submit" aria-label="질문 보내기">↑</button>
+      </form>
+    </aside>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/static/admin.js?v=5"></script>
+    <script src="/static/news.js?v=10"></script>
+  </body>
+</html>

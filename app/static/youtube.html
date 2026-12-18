@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <title>A아티스트 YouTube 콘텐츠 인텔리전스</title>
+    <link rel="stylesheet" href="/static/styles.css?v=22" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/youtube" aria-label="YouTube Agent 홈">
+        <span class="brand-mark youtube-mark">Y</span>
+        <span>
+          <strong>Artist Ops</strong>
+        </span>
+      </a>
+      <div class="system-status">
+        <nav class="agent-nav" aria-label="Agent 기능 이동">
+          <a class="main-nav" href="/">메인</a>
+          <a href="/news">뉴스</a>
+          <a class="active" href="/youtube">YouTube</a>
+          <a href="/wiki">나무위키</a>
+        </nav>
+        <span class="status-dot"></span>
+        <span id="systemStatus">서버 연결 중</span>
+        <button id="adminModeButton" class="admin-mode-button" type="button">관리자 모드</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero youtube-hero">
+        <div>
+          <h1 class="page-title">YouTube 반응</h1>
+          <p class="hero-copy">
+            현재 영상 반응과 관심 키워드를 분석하고, 과거 영상의 새로운 활동과 반복 악성행동 계정을 별도 근거로 관리합니다.
+          </p>
+        </div>
+        <div class="youtube-actions youtube-action-groups">
+          <div class="youtube-action-group"><div><button class="primary-button collection-button" data-collection-scope="historical" type="button" hidden>과거 영상 전체 확인 ↗</button><button class="primary-button collection-button" data-collection-scope="active" type="button" hidden>현재 영상 전체 확인 ↗</button></div></div>
+        </div>
+      </section>
+
+      <section class="metric-grid" aria-label="YouTube 운영 현황">
+        <article class="metric-card accent-card">
+          <p>활성 영상</p>
+          <strong id="activeStatus">확인 중</strong>
+          <span id="activeDescription">데이터를 불러오고 있습니다.</span>
+        </article>
+        <article class="metric-card">
+          <p>수집 댓글</p>
+          <strong><span id="activeCommentCount">0</span><small>건</small></strong>
+          <span>현재 ACTIVE 영상 기준</span>
+        </article>
+        <article class="metric-card">
+          <p>긍정 반응</p>
+          <strong><span id="positiveRate">—</span><small id="positiveUnit"></small></strong>
+          <span>분석 완료 댓글 기준</span>
+        </article>
+        <article class="metric-card">
+          <p>검토 계정</p>
+          <strong><span id="flaggedCount">0</span><small>개</small></strong>
+          <span>자동 확정이 아닌 사람 검토 후보</span>
+        </article>
+      </section>
+
+      <div id="videoTabs" class="video-tabs" role="tablist" aria-label="영상 유형">
+        <button type="button" role="tab" data-video-format="video" aria-selected="false">동영상</button>
+        <button type="button" role="tab" data-video-format="shorts" aria-selected="false">Shorts</button>
+      </div>
+      <section class="youtube-current-grid">
+        <article class="panel youtube-video-panel">
+          <div class="panel-heading">
+            <div><h2>현재 영상</h2></div>
+            <span id="configBadge" class="badge neutral">확인 중</span>
+          </div>
+          <div id="activeVideo" class="youtube-video-summary">
+            <div class="skeleton"></div><div class="skeleton short"></div>
+          </div>
+        </article>
+
+        <article class="panel reaction-panel">
+          <div class="panel-heading">
+            <div><h2>댓글 반응</h2></div>
+            <span id="reactionBadge" class="badge neutral">0건</span>
+          </div>
+          <div id="reactionDistribution" class="reaction-distribution"></div>
+        </article>
+      </section>
+
+      <section class="youtube-insight-grid">
+        <article class="panel keyword-panel">
+          <div class="panel-heading">
+            <div><h2>주요 관심 키워드</h2></div>
+          </div>
+          <div id="keywordCloud" class="keyword-cloud"></div>
+        </article>
+
+        <article class="panel comment-panel">
+          <div class="panel-heading">
+            <div><h2>최근 실제 댓글</h2></div>
+          </div>
+          <div id="recentComments" class="youtube-comment-list"></div>
+        </article>
+      </section>
+
+      <section class="panel youtube-wide-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>과거 영상의 새로운 활동</h2>
+          </div>
+          <span id="historicalBadge" class="badge neutral">0개 영상</span>
+        </div>
+        <p class="section-explanation">현재 영상 통계와 섞지 않습니다. 새 댓글과 공개 통계 변화를 축적해 관심 증가 신호를 판단합니다.</p>
+        <div id="historicalVideos" class="historical-video-grid"></div>
+        <nav id="historicalPager" class="pager" aria-label="과거 영상 쪽 이동"></nav>
+      </section>
+
+      <section class="panel youtube-wide-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>댓글을 많이 단 계정</h2>
+          </div>
+          <span class="badge ready">응원 후보</span>
+        </div>
+        <p class="section-explanation">공개 댓글 작성 수가 많은 계정입니다. 댓글 수가 많다는 사실만으로 팬 여부나 실제 신원을 단정하지 않습니다.</p>
+        <div id="topCommenters" class="author-review-list"></div>
+      </section>
+
+      <section class="panel youtube-wide-panel">
+        <div class="panel-heading">
+          <div><h2>저장된 악성행동 계정</h2></div>
+          <span class="badge high">사람 검토 완료</span>
+        </div>
+        <p class="section-explanation">사람이 악성행동으로 저장한 공개 계정 목록입니다. 계정별 공개 댓글을 확인할 수 있습니다.</p>
+        <div id="savedAuthors" class="author-review-list"></div>
+      </section>
+
+      <section class="panel youtube-wide-panel author-review-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>반복 악성행동 계정 후보</h2>
+          </div>
+          <span class="badge high">자동 조치 없음</span>
+        </div>
+        <p class="section-explanation">공개 authorChannelId의 반복 행동만 집계합니다. 실제 신원을 추정하지 않으며 삭제·차단은 사람이 원문을 확인한 뒤 결정합니다.</p>
+        <div id="flaggedAuthors" class="author-review-list"></div>
+      </section>
+
+      <section class="policy-note">
+        <p>역주행은 새 댓글만으로 확정하지 않습니다. 현재 MVP는 활동 증가 후보를 보여주며, 조회수 스냅샷이 쌓이면 변화율 근거를 강화합니다.</p>
+        <a href="/docs">API 문서</a>
+      </section>
+    </main>
+
+    <button id="chatOpen" class="chat-fab" type="button" aria-label="AI 채팅 열기">
+      <strong>AI에게 묻기</strong>
+    </button>
+    <div id="chatOverlay" class="chat-overlay" hidden></div>
+    <aside id="chatDrawer" class="chat-drawer" aria-hidden="true">
+      <div class="chat-header"><div><h2>YouTube 운영 데이터에 물어보세요</h2></div><button id="chatClose" type="button" aria-label="채팅 닫기">×</button></div>
+      <div id="chatMessages" class="chat-body" aria-live="polite">
+        <div class="assistant-message">현재 영상·과거 영상·댓글 반응과 뉴스·문서 운영 데이터에 대해 질문할 수 있습니다.</div>
+        <div class="suggestions"><button type="button">이번 유튜브 영상 댓글 몇개야?</button><button type="button">오늘 댓글 반응 알려줘</button><button type="button">Shorts와 일반 영상 반응을 비교해줘</button></div>
+      </div>
+      <form id="chatForm" class="chat-input"><input id="chatInput" type="text" placeholder="YouTube·뉴스·나무위키에 대해 질문하세요" autocomplete="off" /><button id="chatSubmit" type="submit" aria-label="질문 보내기">↑</button></form>
+    </aside>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/static/admin.js?v=5"></script>
+    <script src="/static/youtube.js?v=17"></script>
+  </body>
+</html>

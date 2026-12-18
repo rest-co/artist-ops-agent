@@ -1,0 +1,62 @@
+[
+  {
+    "id": "q-001",
+    "history": [
+      {"role": "user", "content": "jpop 관련 노래를 부른 적 있어?"},
+      {"role": "assistant", "content": "J-POP REMAKE 프로젝트에서 RADWIMPS의 'Sparkle'을 한국어로 재해석해 불렀습니다."}
+    ],
+    "question": "언제 불렀어?",
+    "must_include": ["Sparkle|스파클"],
+    "note": "실제로 틀린 대화. 재작성 없이는 날짜가 든 아무 문단을 집어왔다"
+  },
+  {
+    "id": "q-002",
+    "history": [
+      {"role": "user", "content": "나무위키 최근 변경은?"},
+      {"role": "assistant", "content": "최근 변경: '활동' 문단 수정, '음반' 문단 추가"}
+    ],
+    "question": "그거 중요해?",
+    "must_include": ["변경"],
+    "note": "대명사만 남은 질문. 재작성이 되면 analyze_wiki_change 로 가야 한다"
+  },
+  {
+    "id": "q-003",
+    "history": [
+      {"role": "user", "content": "현재 영상 댓글 반응은 어때?"},
+      {"role": "assistant", "content": "저장된 댓글은 412건이고 오늘 추가 댓글은 23건이야."}
+    ],
+    "question": "오늘은 몇 개야?",
+    "must_include": ["댓글"],
+    "note": "단위가 생략된 질문. 영역 라우팅까지 바뀐다"
+  },
+  {
+    "id": "q-004",
+    "history": [
+      {"role": "user", "content": "나무위키 최근 변경은?"},
+      {"role": "assistant", "content": "최근 변경: '활동' 문단 수정"}
+    ],
+    "question": "최신 뉴스 알려줘",
+    "must_include": ["뉴스"],
+    "note": "이미 혼자 서는 질문. 앞 대화에 끌려 위키 질문으로 바뀌면 안 된다"
+  },
+  {
+    "id": "q-005",
+    "history": [
+      {"role": "user", "content": "프로필에 적힌 소속사 알려줘"},
+      {"role": "assistant", "content": "문서에는 스톤뮤직엔터테인먼트로 적혀 있습니다."}
+    ],
+    "question": "거기 언제 들어갔어?",
+    "must_include": ["소속사|스톤뮤직|회사"],
+    "note": "장소 대명사가 조직을 가리킨다"
+  },
+  {
+    "id": "q-006",
+    "history": [
+      {"role": "user", "content": "어제 기사 뭐 있었어?"},
+      {"role": "assistant", "content": "2건입니다. 신곡 발매 소식과 공연 일정 보도입니다."}
+    ],
+    "question": "첫 번째 거 링크 줘",
+    "must_include": ["기사|신곡"],
+    "note": "순서를 가리키는 질문. 무엇의 첫 번째인지 채워야 한다"
+  }
+]

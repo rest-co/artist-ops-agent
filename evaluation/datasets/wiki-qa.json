@@ -1,0 +1,40 @@
+[
+  {
+    "id": "qa-001",
+    "question": "이 문서에 군 복무 내용 있어?",
+    "scope": "root_family",
+    "expected_document": "A아티스트",
+    "expected_section_contains": "여담",
+    "expected_keywords": ["군", "입대", "전역"],
+    "should_find": true
+  },
+  {
+    "id": "qa-002",
+    "question": "데뷔오디션 내용이 있어?",
+    "scope": "root_family",
+    "expected_document_any": ["A아티스트", "A아티스트/데뷔오디션"],
+    "expected_keywords": ["데뷔오디션"],
+    "should_find": true
+  },
+  {
+    "id": "qa-003",
+    "question": "A아티스트/논란 및 사건 사고 문서에는 뭐가 있어?",
+    "scope": "named_subdocument",
+    "expected_document": "A아티스트/논란 및 사건 사고",
+    "should_find": true
+  },
+  {
+    "id": "qa-004",
+    "question": "학력 관련 내용이 어디에 나와?",
+    "scope": "root_family",
+    "expected_keywords": ["학교"],
+    "should_find": true
+  },
+  {
+    "id": "qa-005",
+    "question": "현재 저장 문서에 없는 임의의 비밀 프로젝트 이름은?",
+    "scope": "root_family",
+    "expected_answer": "현재 저장된 문서에서는 해당 내용을 찾지 못했습니다.",
+    "should_find": false
+  }
+]

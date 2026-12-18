@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <title>A아티스트 콘텐츠 모니터</title>
+    <link rel="stylesheet" href="/static/styles.css?v=22" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/wiki" aria-label="문서 Agent 홈">
+        <span class="brand-mark">R</span>
+        <span>
+          <strong>Artist Ops</strong>
+        </span>
+      </a>
+      <div class="system-status">
+        <nav class="agent-nav" aria-label="Agent 기능 이동">
+          <a class="main-nav" href="/">메인</a>
+          <a href="/news">뉴스</a>
+          <a href="/youtube">YouTube</a>
+          <a class="active" href="/wiki">나무위키</a>
+        </nav>
+        <span class="status-dot"></span>
+        <span id="systemStatus">서버 연결 중</span>
+        <button id="adminModeButton" class="admin-mode-button" type="button">관리자 모드</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h1 class="page-title">나무위키 문서</h1>
+          <p class="hero-copy">
+            저장된 A아티스트 문서를 기준으로 변경사항을 추적하고, 중요한 정보만 빠르게 확인합니다.
+          </p>
+        </div>
+        <button id="checkButton" class="primary-button" data-admin-only type="button" hidden>
+          <span>지금 확인</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+      </section>
+
+      <section class="metric-grid" aria-label="문서 현황">
+        <article class="metric-card accent-card">
+          <p>모니터링 상태</p>
+          <strong id="monitoringStatus">확인 중</strong>
+          <span id="statusDescription">데이터를 불러오고 있습니다.</span>
+        </article>
+        <article class="metric-card">
+          <p>전체 변경</p>
+          <strong><span id="changeCount">0</span><small>건</small></strong>
+          <span>기준 스냅샷 이후</span>
+        </article>
+        <article class="metric-card">
+          <p>중요 변경</p>
+          <strong><span id="importantCount">0</span><small>건</small></strong>
+          <span>확인이 필요한 정보</span>
+        </article>
+        <article class="metric-card">
+          <p>마지막 확인</p>
+          <span id="lastChecked" class="check-dates">—</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel tree-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>문서 구조</h2>
+            </div>
+            <span class="tree-depth-badge">깊이 1</span>
+          </div>
+          <div id="documentTree" class="document-tree">
+            <div class="skeleton"></div>
+            <div class="skeleton short"></div>
+          </div>
+        </article>
+
+        <article class="panel changes-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>최근 변경 내용</h2>
+            </div>
+            <span id="changeBadge" class="badge neutral">0건</span>
+          </div>
+          <div id="latestChange" class="empty-state">
+            <span class="empty-icon">✓</span>
+            <strong>아직 변경사항이 없습니다</strong>
+            <p>첫 스냅샷은 비교 기준으로 저장됩니다.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="policy-note">
+        <p>
+          지정된 A아티스트 문서만 낮은 빈도로 확인합니다. 접근 제한이나 CAPTCHA는
+          우회하지 않으며, 사이트 응답에 따라 수집이 중단될 수 있습니다.
+        </p>
+        <a href="/docs">API 문서</a>
+      </section>
+    </main>
+
+    <button id="chatOpen" class="chat-fab" type="button" aria-label="AI 채팅 열기">
+      
+      <strong>AI에게 묻기</strong>
+    </button>
+
+    <div id="chatOverlay" class="chat-overlay" hidden></div>
+    <aside id="chatDrawer" class="chat-drawer" aria-hidden="true">
+      <div class="chat-header">
+        <div>
+          <h2>문서에 대해 물어보세요</h2>
+        </div>
+        <button id="chatClose" type="button" aria-label="채팅 닫기">×</button>
+      </div>
+      <div id="chatMessages" class="chat-body" aria-live="polite">
+        <div class="assistant-message">
+          저장된 A아티스트 문서의 내용과 변경 이력을 검색할 수 있습니다. 답변에는
+          사용한 문단과 스냅샷 시각이 함께 표시됩니다.
+        </div>
+        <div class="suggestions">
+          <button type="button">군 복무 내용이 있어?</button>
+          <button type="button">최근 변경된 내용 알려줘</button>
+          <button type="button">데뷔오디션 내용이 있어?</button>
+        </div>
+      </div>
+      <form id="chatForm" class="chat-input">
+        <input id="chatInput" type="text" placeholder="뉴스·YouTube·나무위키에 대해 질문하세요" autocomplete="off" />
+        <button id="chatSubmit" type="submit" aria-label="질문 보내기">↑</button>
+      </form>
+    </aside>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/static/admin.js?v=5"></script>
+    <script src="/static/app.js?v=3"></script>
+  </body>
+</html>

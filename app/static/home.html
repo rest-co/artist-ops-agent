@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <title>Artist Ops</title>
+    <link rel="stylesheet" href="/static/styles.css?v=22" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Artist Ops 홈">
+        <span class="brand-mark">R</span>
+        <span><strong>Artist Ops</strong></span>
+      </a>
+      <div class="system-status">
+        <nav class="agent-nav" aria-label="Agent 기능 이동">
+          <a class="main-nav" href="/">메인</a>
+          <a href="/news">뉴스</a>
+          <a href="/youtube">YouTube</a>
+          <a href="/wiki">나무위키</a>
+        </nav>
+        <span class="status-dot"></span>
+        <span id="homeStatus">현황 불러오는 중</span>
+        <button id="adminModeButton" class="admin-mode-button" type="button">관리자 모드</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="hero">
+        <div><h1 class="page-title">수집 현황</h1><p class="hero-copy">뉴스, YouTube 반응, 문서 변경의 최신 저장 결과</p></div>
+      </div>
+
+      <section class="monitor-rows" aria-label="수집 현황">
+        <article class="monitor-row">
+          <div class="monitor-row-head"><h2><a href="/news">뉴스</a></h2><span id="newsHomeBadge" class="badge neutral">확인 중</span></div>
+          <dl class="monitor-metrics"><div class="metric-wide"><dt>수집 기간</dt><dd id="newsCollectionPeriod">—</dd></div><div><dt>수집</dt><dd id="newsFoundCount">—</dd></div><div><dt>요약</dt><dd id="newsSummarizedCount">—</dd></div><div><dt>최종 분류</dt><dd id="newsClassifiedCount">—</dd></div></dl>
+        </article>
+
+        <article class="monitor-row">
+          <div class="monitor-row-head"><h2><a href="/youtube">YouTube</a></h2><span id="youtubeHomeBadge" class="badge neutral">확인 중</span></div>
+          <dl class="monitor-metrics"><div class="metric-wide"><dt>최신 일반 동영상</dt><dd id="youtubeVideoName">—</dd></div><div><dt>댓글</dt><dd id="youtubeVideoCommentCount">—</dd></div><div class="metric-wide"><dt>최신 Shorts</dt><dd id="youtubeShortsName">—</dd></div><div><dt>댓글</dt><dd id="youtubeShortsCommentCount">—</dd></div><div><dt>신규 댓글 발생 영상</dt><dd id="youtubeHistoricalCount">—</dd><small id="youtubeHistoricalCountAt">집계 시각 —</small></div></dl>
+        </article>
+
+        <article class="monitor-row">
+          <div class="monitor-row-head"><h2><a href="/wiki">나무위키</a></h2><span id="wikiHomeBadge" class="badge neutral">확인 중</span></div>
+          <dl class="monitor-metrics"><div class="metric-wide"><dt>최근 변경</dt><dd id="wikiLatestChange">—</dd></div><div><dt>변경 내역</dt><dd id="wikiChangeCount">—</dd></div><div><dt>이전 자료</dt><dd id="wikiPreviousDate">—</dd></div><div><dt>현재 자료</dt><dd id="wikiCurrentDate">—</dd></div></dl>
+        </article>
+      </section>
+
+      <p class="page-note">각 영역의 최신 저장 결과다. 실행과 상세 분석은 개별 화면에서 한다. <a href="/docs">API 문서</a></p>
+
+    </main>
+    <button id="homeChatOpen" class="chat-fab" type="button" aria-label="AI 채팅 열기"><strong>AI에게 묻기</strong></button>
+    <div id="homeChatOverlay" class="chat-overlay" hidden></div>
+    <aside id="homeChatDrawer" class="chat-drawer" aria-hidden="true">
+      <div class="chat-header"><div><h2>운영 데이터에 물어보세요</h2></div><button id="homeChatClose" type="button" aria-label="AI 채팅 닫기">×</button></div>
+      <div id="homeChatMessages" class="chat-body" aria-live="polite"><div class="assistant-message">뉴스·YouTube·나무위키에 대해 물어봐. 답변에는 사용한 데이터와 근거를 함께 표시할게.</div><div class="suggestions"><button type="button">최신 뉴스 알려줘</button><button type="button">현재 영상 댓글 반응은 어때?</button><button type="button">나무위키 최근 변경은?</button></div></div>
+      <form id="homeChatForm" class="chat-input"><input id="homeChatInput" type="text" placeholder="뉴스·YouTube·나무위키에 대해 질문하세요" autocomplete="off" /><button id="homeChatSubmit" type="submit" aria-label="질문 보내기">↑</button></form>
+    </aside>
+    <script src="/static/admin.js?v=5"></script>
+    <script src="/static/home.js?v=8"></script>
+  </body>
+</html>
